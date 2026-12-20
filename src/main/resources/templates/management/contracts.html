@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>契約 | Keepia</title>
+	<link rel="stylesheet" th:href="@{/css/management.css}">
+</head>
+
+<body>
+	<main class="container">
+		<p><a th:href="@{/manage}">管理メニュー</a></p>
+		<h1>契約</h1>
+		<section>
+			<h2>新規登録</h2>
+			<form th:action="@{/manage/tenants/{id}/contracts(id=${tenantId})}" method="post">
+				<label>顧客<select name="customerId" required>
+						<option th:each="customer : ${customers}" th:if="${customer.status.name() == 'ACTIVE'}"
+							th:value="${customer.id}" th:text="${customer.name}">顧客</option>
+					</select></label>
+				<label>サービス<select name="serviceId" required>
+						<option th:each="item : ${services}" th:if="${item.status.name() == 'ACTIVE'}"
+							th:value="${item.id}" th:text="${item.name}">サービス</option>
+					</select></label>
+				<label>開始日<input type="date" name="startsOn" required></label>
+				<label>終了日（任意）<input type="date" name="endsOn"></label>
+				<label>目標応答時間（分）<input type="number" name="targetMinutes" min="1" required></label>
+				<label>営業時間版<select name="calendarId" required>
+						<option th:each="calendar : ${calendars}" th:value="${calendar.id}"
+							th:text="|${calendar.name} 版${calendar.revision}|">カレンダー</option>
+					</select></label>
+				<button type="submit">契約登録</button>
+			</form>
+		</section>
+		<section th:each="contract : ${contracts}" class="card">
+			<h2>契約<span th:text="${contract.id}">ID</span></h2>
+			<p>状態<span th:text="${contract.status.name()}">ACTIVE</span> /
+				版 <span th:text="${contract.revision}">1</span> /
+				期間 <span th:text="${contract.startsOn}">開始日</span> ～
+				<span th:text="${contract.endsOn == null ? '無期限' : contract.endsOn}">終了日</span>
+			</p>
+			<p>顧客ID<span th:text="${contract.customerId}">ID</span> /
+				サービスID <span th:text="${contract.serviceId}">ID</span></p>
+			<form th:action="@{/manage/tenants/{t}/contracts/{c}/revise(t=${tenantId},c=${contract.id})}" method="post">
+				<input type="hidden" name="version" th:value="${contract.version}">
+				<label>開始日<input type="date" name="startsOn" th:value="${contract.startsOn}" required></label>
+				<label>終了日<input type="date" name="endsOn" th:value="${contract.endsOn}"></label>
+				<label>目標応答時間（分）<input type="number" name="targetMinutes" min="1" th:value="${contract.targetMinutes}"
+						required></label>
+				<label>営業時間版 <select name="calendarId" required>
+						<option th:each="calendar : ${calendars}" th:value="${calendar.id}"
+							th:selected="${calendar.id == contract.calendarVersionId}"
+							th:text="|${calendar.name} 版${calendar.revision}|">カレンダー</option>
+					</select></label>
+				<button type="submit">新しい版を保存</button>
+			</form>
+			<form th:action="@{/manage/tenants/{t}/contracts/{c}/status(t=${tenantId},c=${contract.id})}" method="post">
+				<input type="hidden" name="version" th:value="${contract.version}">
+				<input type="hidden" name="status"
+					th:value="${contract.status.name() == 'ACTIVE' ? 'STOPPED' : 'ACTIVE'}">
+				<button type="submit" th:text="${contract.status.name() == 'ACTIVE' ? '停止' : '再開'}">変更</button>
+			</form>
+		</section>
+	</main>
+</body>
+
+</html>

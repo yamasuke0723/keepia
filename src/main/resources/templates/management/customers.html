@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>顧客 | Keepia</title>
+	<link rel="stylesheet" th:href="@{/css/management.css}">
+</head>
+
+<body>
+	<main class="container">
+		<p><a th:href="@{/manage}">管理メニュー</a></p>
+		<h1>顧客</h1>
+		<section>
+			<h2>新規登録</h2>
+			<form th:action="@{/manage/tenants/{id}/customers(id=${tenantId})}" method="post">
+				<label>顧客名<input type="text" name="name" maxlength="100" required></label>
+				<label>連絡先メール<input type="email" name="email" maxlength="254" required></label>
+				<label>電話番号<input type="tel" name="phone" maxlength="30"></label>
+				<button type="submit">登録</button>
+			</form>
+		</section>
+		<section th:each="customer : ${customers}" class="card">
+			<h2 th:text="${customer.name}">顧客</h2>
+			<p th:text="${customer.status}">状態</p>
+			<form th:action="@{/manage/tenants/{t}/customers/{c}/update(t=${tenantId},c=${customer.id})}" method="post">
+				<input type="hidden" name="version" th:value="${customer.version}">
+				<label>顧客名<input type="text" name="name" maxlength="100" th:value="${customer.name}" required></label>
+				<label>連絡先メール<input type="email" name="email" maxlength="254" th:value="${customer.contactEmail}"
+						required></label>
+				<label>電話番号<input type="tel" name="phone" maxlength="30" th:value="${customer.contactPhone}"></label>
+				<button type="submit">変更</button>
+			</form>
+			<form th:action="@{/manage/tenants/{t}/customers/{c}/status(t=${tenantId},c=${customer.id})}" method="post">
+				<input type="hidden" name="version" th:value="${customer.version}">
+				<input type="hidden" name="status"
+					th:value="${customer.status.name() == 'ACTIVE' ? 'STOPPED' : 'ACTIVE'}">
+				<button type="submit" th:text="${customer.status.name() == 'ACTIVE' ? '停止' : '再開'}">変更</button>
+			</form>
+		</section>
+	</main>
+
+</body>
+
+</html>
