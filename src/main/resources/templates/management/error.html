@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>入力を確認してください | Keepia</title>
+	<link rel="stylesheet" th:href="@{/css/management.css}">
+</head>
+
+<body>
+	<main class="container">
+		<h1>入力を確認してください</h1>
+		<p th:text="${message}">登録できませんでした。</p>
+		<p><a th:href="@{/manage}">管理メニューへ戻る</a></p>
+	</main>
+</body>
+
+</html>

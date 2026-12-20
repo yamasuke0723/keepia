@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>管理メニュー | Keepia</title>
+	<link rel="stylesheet" th:href="@{/css/management.css}">
+</head>
+
+<body>
+	<main class="container">
+		<h1>管理メニュー</h1>
+		<nav>
+			<a th:if="${operator}" th:href="@{/manage/tenants}">保守会社</a>
+			<a th:if="${!operator}" th:href="@{/manage/tenants/{id}/users(id=${tenantId})}">利用者</a>
+			<a th:if="${!operator}" th:href="@{/manage/tenants/{id}/customers(id=${tenantId})}">顧客</a>
+			<a th:if="${!operator}" th:href="@{/manage/tenants/{id}/services(id=${tenantId})}">サービス</a>
+			<a th:if="${!operator}" th:href="@{/manage/tenants/{id}/calendars(id=${tenantId})}">営業時間</a>
+			<a th:if="${!operator}" th:href="@{/manage/tenants/{id}/contracts(id=${tenantId})}">契約</a>
+		</nav>
+		<p><a th:href="@{/}">ホームへ戻る</a></p>
+	</main>
+
+</body>
+
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>利用者</title>
+	<link rel="stylesheet" th:href="@{/css/management.css}">
+</head>
+
+<body>
+	<main class="container">
+		<p><a th:href="@{/manage}">管理メニュー</a></p>
+		<h1>利用者</h1>
+		<section>
+			<h2>新規登録</h2>
+			<p>初期パスワードの伝達は管理者が安全な方法で行って下さい。</p>
+			<form th:action="@{/manage/tenants/{id}/users(id=${tenantId})}" method="post">
+				<label>メール<input type="email" name="email" maxlength="254" required></label>
+				<label>表示名<input type="text" name="displayName" maxlength="100" required></label>
+				<label>権限
+					<select name="role" required>
+						<option th:if="${operator}" value="ADMIN">ADMIN</option>
+						<option th:if="${!operator}" value="STAFF">STAFF</option>
+						<option th:if="${!operator}" value="CUSTOMER">CUSTOMER</option>
+					</select>
+				</label>
+				<label th:if="${!operator}">顧客 (CUSTOMERのみ)
+					<select name="customerId">
+						<option value="">選択なし</option>
+						<option th:each="customer : ${customers}" th:if="${customer.status.name() == 'ACTIVE'}"
+							th:value="${customer.id}" th:text="${customer.name}">顧客</option>
+					</select>
+				</label>
+				<label>初期パスワード
+					<input type="password" name="password" minlength="12" maxlength="128" autocomplete="new-password"
+						required>
+				</label>
+				<button type="submit">登録</button>
+			</form>
+		</section>
+		<section th:each="user : ${users}" class="card">
+			<h2 th:text="${user.displayName}">利用者</h2>
+			<p><span th:text="${user.email}">メール</span> /
+				<span th:text="${user.role}">権限</span> /
+				<span th:text="${user.status}">状態</span>
+			</p>
+			<form th:if="${(operator or user.role.name() == 'STAFF' or user.role.name() == 'CUSTOMER')
+							and (user.status.name() == 'ACTIVE' or user.status.name() == 'STOPPED')}"
+				th:action="@{/manage/tenants/{t}/users/{u}/status(t=${tenantId},u=${user.id})}" method="post">
+				<input type="hidden" name="version" th:value="${user.version}" >
+				<input type="hidden" name="status" th:value="${user.status.name() == 'ACTIVE' ? 'STOPPED' : 'ACTIVE'}">
+				<button type="submit" th:text="${user.status.name() == 'ACTIVE' ? '停止' :'再開'}">変更</button>
+			</form>
+		</section>
+	</main>
+</body>
+
+</html>

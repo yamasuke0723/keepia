@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>営業時間 | Keepia</title>
+	<link rel="stylesheet" th:href="@{/css/management.css}">
+</head>
+
+<body>
+	<main class="container">
+		<p><a th:href="@{/manage}">管理メニュー</a></p>
+		<h1>営業時間カレンダー</h1>
+		<p>月曜～金曜を同じ営業時間で登録します。修正は同名の新しい版として追加します。</p>
+		<form th:action="@{/manage/tenants/{id}/calendars(id=${tenantId})}" method="post">
+			<label>名称<input type="text" name="name" maxlength="100" required></label>
+			<label>開始<input type="time" name="opensAt" value="09:00" required></label>
+			<label>終了<input type="time" name="closesAt" value="18:00" required></label>
+			<button type="submit">版を追加</button>
+		</form>
+		<ul>
+			<li th:each="calendar : ${calendars}">
+				<span th:text="${calendar.name}">名称</span>
+				(版 <span th:text="${calendar.revision}">1</span>)
+			</li>
+		</ul>
+	</main>
+</body>
+</html>
